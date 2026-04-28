@@ -1,0 +1,37 @@
+name: Importar NFC-e para o Notion
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "URL da NFC-e (QR Code do cupom fiscal)"
+        required: true
+        type: string
+
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Instalar Chromium (Playwright)
+        run: python -m playwright install chromium --with-deps
+
+      - name: Importar NFC-e para o Notion
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
+          NOTION_CATEGORIA: ${{ vars.NOTION_CATEGORIA || 'Alimentação' }}
+          HEADLESS: "true"
+        run: python main.py "${{ github.event.inputs.url }}"
